@@ -1,0 +1,438 @@
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>橙子文件下载地 | 优化清晰版</title>
+    <style>
+        /* 基础重置：优先保证清晰+流畅 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.2s ease;
+        }
+
+        body {
+            background: #120330;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            min-height: 100vh;
+            padding: 1rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: pageFade 0.8s forwards;
+        }
+
+        /* 简化背景：优化网格透明度，不干扰内容 */
+       .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(255, 77, 136, 0.02) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 77, 136, 0.02) 1px, transparent 1px);
+            background-size: 2.5rem 2.5rem;
+            z-index: -1;
+            opacity: 0.7;
+        }
+
+        /* 唯一警告栏：优化醒目度+排版 */
+       .warning-bar {
+            width: 100%;
+            max-width: 28rem;
+            background: linear-gradient(90deg, #dc3545, #ff4d88);
+            border-radius: 0.6rem;
+            padding: 1rem 1.2rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+       .warning-icon {
+            width: 22px;
+            height: 22px;
+            fill: #fff;
+            flex-shrink: 0;
+            animation: pulse 2s infinite;
+        }
+
+       .warning-text {
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.5;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 标题优化：提升视觉层次 */
+        h1 {
+            font-size: 1.9rem;
+            text-align: center;
+            margin-bottom: 0.8rem;
+            color: #ff6b5b;
+            font-weight: 700;
+            text-shadow: 0 0 8px rgba(255, 107, 91, 0.3);
+            letter-spacing: 0.05rem;
+        }
+
+       .title-tip {
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 1.8rem;
+            color: rgba(255, 255, 255, 0.9);
+            max-width: 25rem;
+            line-height: 1.4;
+        }
+
+        /* 卡片容器：优化间距+居中 */
+       .card-container {
+            width: 100%;
+            max-width: 28rem;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+
+        /* 卡片优化：增强质感+交互 */
+       .link-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(255, 77, 136, 0.3);
+            border-radius: 0.8rem;
+            padding: 1.4rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+       .link-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #ff4d88;
+        }
+
+       .link-card:hover {
+            transform: translateY(-0.3rem);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            border-color: #ff8a65;
+        }
+
+       .link-card:nth-child(2) {
+            border-color: rgba(64, 224, 208, 0.3);
+        }
+
+       .link-card:nth-child(2)::before {
+            background: #40e0d0;
+        }
+
+       .link-card:nth-child(2):hover {
+            border-color: #87ceeb;
+        }
+
+       .link-card:nth-child(3) {
+            border-color: rgba(201, 160, 220, 0.3);
+        }
+
+       .link-card:nth-child(3)::before {
+            background: #c9a0dc;
+        }
+
+       .link-card:nth-child(3):hover {
+            border-color: #e6e6fa;
+        }
+
+       .link-card:nth-child(4) {
+            border-color: rgba(255, 193, 7, 0.3);
+        }
+
+       .link-card:nth-child(4)::before {
+            background: #ffc107;
+        }
+
+       .link-card:nth-child(4):hover {
+            border-color: #ffdd70;
+        }
+
+       .link-card:nth-child(5) {
+            border-color: rgba(40, 167, 69, 0.3);
+        }
+
+       .link-card:nth-child(5)::before {
+            background: #28a745;
+        }
+
+       .link-card:nth-child(5):hover {
+            border-color: #52c41a;
+        }
+
+        /* 卡片标题优化：增强辨识度 */
+       .card-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+       .qq-icon {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+        }
+
+       .link-card:nth-child(2).card-title {
+            color: #40e0d0;
+        }
+
+       .link-card:nth-child(3).card-title {
+            color: #c9a0dc;
+        }
+
+       .link-card:nth-child(4).card-title {
+            color: #ffc107;
+        }
+
+       .link-card:nth-child(5).card-title {
+            color: #28a745;
+        }
+
+        /* 按钮优化：增强视觉+点击反馈 */
+       .link-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.6rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fff;
+            background: #ff4d88;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 2px 6px rgba(255, 77, 136, 0.3);
+        }
+
+       .link-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+       .link-btn:hover {
+            background: #ff6b9d;
+            box-shadow: 0 4px 8px rgba(255, 77, 136, 0.5);
+            transform: translateY(-2px);
+        }
+
+       .link-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(255, 77, 136, 0.3);
+        }
+
+       .link-card:nth-child(2).link-btn {
+            background: #40e0d0;
+            box-shadow: 0 2px 6px rgba(64, 224, 208, 0.3);
+        }
+
+       .link-card:nth-child(2).link-btn:hover {
+            background: #66f2e0;
+            box-shadow: 0 4px 8px rgba(64, 224, 208, 0.5);
+        }
+
+       .link-card:nth-child(3).link-btn {
+            background: #c9a0dc;
+            box-shadow: 0 2px 6px rgba(201, 160, 220, 0.3);
+        }
+
+       .link-card:nth-child(3).link-btn:hover {
+            background: #e0c5f0;
+            box-shadow: 0 4px 8px rgba(201, 160, 220, 0.5);
+        }
+
+       .link-card:nth-child(4).link-btn {
+            background: #ffc107;
+            box-shadow: 0 2px 6px rgba(255, 193, 7, 0.3);
+        }
+
+       .link-card:nth-child(4).link-btn:hover {
+            background: #ffdd70;
+            box-shadow: 0 4px 8px rgba(255, 193, 7, 0.5);
+        }
+
+       .link-card:nth-child(5).link-btn {
+            background: #28a745;
+            box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+        }
+
+       .link-card:nth-child(5).link-btn:hover {
+            background: #34d355;
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.5);
+        }
+
+        /* 说明文字优化：提升可读性 */
+       .card-desc {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-top: 0.8rem;
+            line-height: 1.5;
+            padding-left: 0.2rem;
+        }
+
+        /* 动画效果：提升体验不花哨 */
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+
+    <!-- 唯一顶部警告栏 -->
+    <div class="warning-bar">
+        <svg class="warning-icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+        </svg>
+        <div class="warning-text">⚠️ 警告：本页面无任何销售！切勿相信私聊收费、低价卡密等诈骗行为，谨防上当！</div>
+    </div>
+
+    <h1>橙子文件下载地</h1>
+    <div class="title-tip">官方唯一入口 | 资源稳定更新 | 仅通过页面官方链接操作</div>
+
+    <!-- 卡片容器 -->
+    <div class="card-container">
+        <!-- 1. QQ群卡片（第一位） -->
+        <div class="link-card">
+            <h2 class="card-title">
+                <svg class="qq-icon" viewBox="0 0 24 24">
+                    <path d="M19.998 5.5c0-1.38-.895-2.5-2.001-2.5-.478 0-.92.182-1.265.485-.152.124-2.415 1.901-2.707 2.14-.06.045-.125.08-.18.125-.001 0-.001.001-.002.001-1.822 1.34-3.903 3.91-3.903 6.695 0 2.784 2.08 6.695 3.903 6.695.295-.24 2.554-2.015 2.707-2.14.055-.045.12-.08.18-.125.001 0.001-.001.002-.001.345-.303.787-.485 1.265-.485 1.106 0 2.001-1.12 2.001-2.5 0-2.39-1.503-4.31-3.5-5.005.22.11.438.215.66.315.562.235.998.784.998 1.49 0.988-.802 1.79-1.79 1.79-.616 0-1.13-.334-1.399-.824-.032-.056-.064-.11-.094-.164-.143-.23-.328-.415-.53-.55-.002-.001-.003-.002-.005-.003-.198-.13-.403-.25-.61-.36-.063-.03-.126-.06-.188-.09-.002-.001-.003-.001-.005-.002-.292-.175-.638-.275-1.001-.275-.79 0-1.435.645-1.435 1.435 0.29.102.57.275 1.001.002.001.003.001.005.002.062.03.125.06.188.09.207.11.412.23.61.36.002.001.003.002.005.003.202.135.387.32.53.55.03.054.062.108.094.164.269.49.783.824 1.399.824.988 0 1.79-.802 1.79-1.79 0-.706-.436-1.255-.998-1.49-.222-.1-.44-.205-.66-.315 1.997-.695 3.5-2.615 3.5-5.005z"/>
+                </svg>
+                加入QQ群交流
+            </h2>
+            <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=HsGD1wcP2HXQYwP5WfMN7aM9m64QjasKlV5Bys1TM6gNbhMQcyoNZDPjH2CKG8w3&busi_data=eyJncm91cENvZGUiOiIxMDYwMjUwNzQ0IiwidG9rZW4iOiIyK0dCTUZudmJpRENULzlRbHpOQmRoTGRpZ1BBZDhpNTdpbTNyOHhkOUFCc0NSSmE3ZXBXTSt3WEtwekt1VDRBIiwidWluIjoiMjY0MzQxMzI2NyJ9&data=Xq-YAa8NiRTkJ264pATklFvhEEq_QwFydVZnK27EAncPxSRS0_hqYTx2TyFlYEaQu5yqZaybIjn_nHRnemMxtg&svctype=4&tempid=h5_group_info" class="link-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                一键加入QQ群
+            </a>
+            <p class="card-desc">说明：资源通知、问题反馈、群内专属福利，群内无任何收费行为</p>
+        </div>
+
+        <!-- 2. 公益文件卡片 -->
+        <div class="link-card">
+            <h2 class="card-title">公益文件下载</h2>
+            <a href="https://www.123865.com/s/TX79jv-ncxKv" class="link-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                点击下载
+            </a>
+            <p class="card-desc">说明：免费公益资源，无广告干扰，高速下载免流量，永久免费无套路</p>
+        </div>
+
+        <!-- 3. 收费文件卡片 -->
+        <div class="link-card">
+            <h2 class="card-title">收费文件下载</h2>
+            <a href="https://www.123865.com/s/TX79jv-fKxKv" class="link-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                点击下载
+            </a>
+            <p class="card-desc">说明：稳定性文件，高速下载，长期维护更新，仅通过页面链接付费</p>
+        </div>
+
+        <!-- 4. 备用卡密卡片 -->
+        <div class="link-card">
+            <h2 class="card-title">备用卡密购买</h2>
+            <a href="https://368faka.com/shop/368" class="link-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 1.9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1.45 1 1v12c0 .55-.45 1-1 1z"/>
+                </svg>
+                点击进入
+            </a>
+            <p class="card-desc">说明：官方唯一卡密购买渠道，支持多设备登录，有效期内免费更新</p>
+        </div>
+
+        <!-- 5. QQ客服卡片（最后一位） -->
+        <div class="link-card">
+            <h2 class="card-title">
+                <svg class="qq-icon" viewBox="0 0 24 24">
+                    <path d="M19.998 5.5c0-1.38-.895-2.5-2.001-2.5-.478 0-.92.182-1.265.485-.152.124-2.415 1.901-2.707 2.14-.06.045-.125.08-.18.125-.001 0-.001.001-.002.001-1.822 1.34-3.903 3.91-3.903 6.695 0 2.784 2.08 6.695 3.903 6.695.295-.24 2.554-2.015 2.707-2.14.055-.045.12-.08.18-.125.001 0.001-.001.002-.001.345-.303.787-.485 1.265-.485 1.106 0 2.001-1.12 2.001-2.5 0-2.39-1.503-4.31-3.5-5.005.22.11.438.215.66.315.562.235.998.784.998 1.49 0.988-.802 1.79-1.79 1.79-.616 0-1.13-.334-1.399-.824-.032-.056-.064-.11-.094-.164-.143-.23-.328-.415-.53-.55-.002-.001-.003-.002-.005-.003-.198-.13-.403-.25-.61-.36-.063-.03-.126-.06-.188-.09-.002-.001-.003-.001-.005-.002-.292-.175-.638-.275-1.001-.275-.79 0-1.435.645-1.435 1.435 0.29.102.57.275 1.001.002.001.003.001.005.002.062.03.125.06.188.09.207.11.412.23.61.36.002.001.003.002.005.003.202.135.387.32.53.55.03.054.062.108.094.164.269.49.783.824 1.399.824.988 0 1.79-.802 1.79-1.79 0-.706-.436-1.255-.998-1.49-.222-.1-.44-.205-.66-.315 1.997-.695 3.5-2.615 3.5-5.005z"/>
+                </svg>
+                QQ客服咨询
+            </h2>
+            <a href="tencent://message/?uin=123456789&Menu=yes" class="link-btn" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/>
+                </svg>
+                一键联系客服
+            </a>
+            <p class="card-desc">说明：咨询资源问题、账号异常、技术支持，客服不销售任何产品</p>
+        </div>
+    </div>
+
+    <script>
+        // 优化JS功能：提升交互体验
+        document.addEventListener('DOMContentLoaded', function() {
+            // 页面加载完成提示（轻微反馈）
+            setTimeout(() => {
+                console.log('页面加载完成，可正常操作');
+            }, 1000);
+
+            // 按钮点击优化：场景化提示+防诈骗提醒
+            const btns = document.querySelectorAll('.link-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const btnText = this.textContent.trim();
+                    let tip = '';
+                    if (btnText.includes('QQ群')) {
+                        tip = '正在唤起QQ，请确认加入群聊～\n⚠️ 群内无销售，私聊收费均为诈骗！';
+                    } else if (btnText.includes('下载')) {
+                        tip = '正在跳转官方下载页面，请稍候...\n⚠️ 无需私下付费，谨防上当！';
+                    } else if (btnText.includes('卡密')) {
+                        tip = '正在跳转官方卡密店铺～\n⚠️ 无私下发卡密服务，仅页面链接有效！';
+                    } else if (btnText.includes('客服')) {
+                        tip = '正在唤起QQ，发起对话～\n⚠️ 客服不销售产品，谨防假冒！';
+                    }
+                    alert(tip);
+                });
+            });
+
+            // 卡片触摸反馈（移动端优化）
+            const cards = document.querySelectorAll('.link-card');
+            cards.forEach(card => {
+                card.addEventListener('touchstart', function() {
+                    this.style.transform = 'translateY(-0.2rem)';
+                });
+                card.addEventListener('touchend', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
